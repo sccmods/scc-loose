@@ -866,8 +866,15 @@ bool Networked() {
     return CheckBytes(VA_NetCheck, "83 3D C4 DF 42 01 00") && *reinterpret_cast<int*>(VA_Networked) != 0;
 }
 
+SRWLOCK g_rescanLock = SRWLOCK_INIT;  // one Rescan at a time (game thread, RescanLater)
+volatile LONG g_rescanPending = 0;
+
 // Lists scripts\Loose again and swaps the index in.
 void Rescan() {
+    AcquireSRWLockExclusive(&g_rescanLock);
+    struct Unlock {
+        ~Unlock() { ReleaseSRWLockExclusive(&g_rescanLock); }
+    } unlock;
     Index* ix = g_cfg.enabled ? Scan(g_looseDir) : new Index;
     int synced = 0;
     for (int i = 0; i < ix->n; ++i) synced += ix->e[i].synced;
@@ -890,6 +897,15 @@ void Rescan() {
     if (g_live) InstallLoose();
 }
 
+// A reload asked for during a networked session lists scripts\Loose once the session is over.
+DWORD WINAPI RescanLater(LPVOID) {
+    while (Networked()) Sleep(1000);
+    InterlockedExchange(&g_rescanPending, 0);
+    Log("networked session over: listing scripts\\Loose again");
+    Rescan();
+    return 0;
+}
+
 }  // namespace
 
 // Re-reads the INI and lists scripts\Loose again (not during a networked session: the files may feed
@@ -898,7 +914,12 @@ extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
     if (!g_inGame) return 1;
     ReadConfig();
     if (Networked()) {
-        Log("reload during a networked session: scripts\\Loose not re-listed until it ends");
+        Log("reload during a networked session: scripts\\Loose is listed again when it ends");
+        if (!InterlockedExchange(&g_rescanPending, 1)) {
+            HANDLE t = CreateThread(nullptr, 0, RescanLater, nullptr, 0, nullptr);
+            if (t) CloseHandle(t);
+            else InterlockedExchange(&g_rescanPending, 0);
+        }
     } else {
         Rescan();
     }
