@@ -9,7 +9,7 @@
 //   Re-read fix: FArchiveFileReaderLoadLinear 0xF3D7AC slot +8 (Serialize 0x43186C). The shared linear
 //   stream (0x4314F4) only skips forward; a read whose data is already behind it drains the stream and
 //   then dereferences a null chunk. Such reads are served from a private reader on the same archive.
-// Steps aside when Fusion Fix is installed (it does both).
+// Steps aside when another installed mod does both (scc::DoneByOther).
 
 #define WIN32_LEAN_AND_MEAN
 #define SCC_LOG_LOCK
@@ -932,8 +932,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
             nt->OptionalHeader.SizeOfImage);
         return TRUE;
     }
-    if (scc::FusionFixPresent()) {
-        Log("Fusion Fix found: it loads loose files and fixes linear re-reads itself; ConvictionLoose stays off");
+    if (const char* other = scc::DoneByOther(scc::Job::LooseFiles)) {
+        Log("%s loads loose files and fixes linear re-reads itself; ConvictionLoose stays off", other);
         return TRUE;
     }
     HMODULE pin;
