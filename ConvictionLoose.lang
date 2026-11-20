@@ -13,7 +13,6 @@ da=LØSE FILER
 ru=РАСПАКОВАННЫЕ ФАЙЛЫ
 uk=РОЗПАКОВАНІ ФАЙЛИ
 zh=松散文件
-ar=الملفات المنفصلة
 
 en=Files in the scripts\Loose folder replace the game's packed files.
 fr=Les fichiers du dossier scripts\Loose remplacent les fichiers archivés du jeu.
@@ -27,7 +26,6 @@ da=Filer i mappen scripts\Loose erstatter spillets pakkede filer.
 ru=Файлы из папки scripts\Loose заменяют упакованные файлы игры.
 uk=Файли з теки scripts\Loose замінюють запаковані файли гри.
 zh=scripts\Loose 文件夹中的文件替换游戏的打包文件。
-ar=الملفات في مجلد scripts\Loose تحل محل ملفات اللعبة المحزومة.
 
 en=ENABLE
 fr=ACTIVER
@@ -41,7 +39,6 @@ da=AKTIVÉR
 ru=ВКЛЮЧИТЬ
 uk=УВІМКНУТИ
 zh=启用
-ar=تفعيل
 
 en=Use the files in the scripts\Loose folder. Files already loaded change at the next start.
 fr=Utilise les fichiers du dossier scripts\Loose. Les fichiers déjà chargés changent au prochain lancement.
@@ -55,7 +52,6 @@ da=Brug filerne i mappen scripts\Loose. Allerede indlæste filer ændres ved næ
 ru=Использовать файлы из папки scripts\Loose. Уже загруженные файлы сменятся при следующем запуске.
 uk=Використовувати файли з теки scripts\Loose. Уже завантажені файли зміняться з наступним запуском.
 zh=使用 scripts\Loose 文件夹中的文件。已加载的文件在下次启动时生效。
-ar=استخدام الملفات في مجلد scripts\Loose. الملفات المحملة مسبقا تتغير عند التشغيل التالي.
 
 en=RE-READ FIX
 fr=CORRECTIF RELECTURE
@@ -69,7 +65,6 @@ da=GENLÆSNINGSRETTELSE
 ru=ФИКС ПЕРЕЧИТЫВАНИЯ
 uk=ФІКС ПЕРЕЧИТУВАННЯ
 zh=重读修复
-ar=إصلاح إعادة القراءة
 
 en=Fixes a crash on files read out of order from a level archive.
 fr=Corrige un plantage sur les fichiers lus dans le désordre depuis une archive de niveau.
@@ -83,4 +78,3 @@ da=Retter et nedbrud ved filer, der læses i forkert rækkefølge fra et baneark
 ru=Исправляет сбой при чтении файлов из архива уровня не по порядку.
 uk=Виправляє збій, коли файли з архіву рівня читаються не за порядком.
 zh=修复从关卡包中乱序读取文件时的崩溃。
-ar=يصلح تعطلا عند قراءة الملفات بغير ترتيب من أرشيف المستوى.
