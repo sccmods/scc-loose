@@ -1,0 +1,80 @@
+# ConvictionLoose: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=LOOSE FILES
+fr=FICHIERS LIBRES
+it=FILE SCIOLTI
+de=LOSE DATEIEN
+es=ARCHIVOS SUELTOS
+nb=LØSE FILER
+nl=LOSSE BESTANDEN
+sv=LÖSA FILER
+da=LØSE FILER
+ru=РАСПАКОВАННЫЕ ФАЙЛЫ
+uk=РОЗПАКОВАНІ ФАЙЛИ
+zh=松散文件
+
+en=Files in the scripts\Loose folder replace the game's packed files.
+fr=Les fichiers du dossier scripts\Loose remplacent les fichiers archivés du jeu.
+it=I file nella cartella scripts\Loose sostituiscono quelli negli archivi del gioco.
+de=Dateien im Ordner scripts\Loose ersetzen die gepackten Dateien des Spiels.
+es=Los archivos de la carpeta scripts\Loose sustituyen a los archivos empaquetados del juego.
+nb=Filer i mappen scripts\Loose erstatter spillets pakkede filer.
+nl=Bestanden in de map scripts\Loose vervangen de verpakte bestanden van de game.
+sv=Filer i mappen scripts\Loose ersätter spelets packade filer.
+da=Filer i mappen scripts\Loose erstatter spillets pakkede filer.
+ru=Файлы из папки scripts\Loose заменяют упакованные файлы игры.
+uk=Файли з теки scripts\Loose замінюють запаковані файли гри.
+zh=scripts\Loose 文件夹中的文件替换游戏的打包文件。
+
+en=ENABLE
+fr=ACTIVER
+it=ATTIVA
+de=AKTIVIEREN
+es=ACTIVAR
+nb=AKTIVER
+nl=INSCHAKELEN
+sv=AKTIVERA
+da=AKTIVÉR
+ru=ВКЛЮЧИТЬ
+uk=УВІМКНУТИ
+zh=启用
+
+en=Use the files in the scripts\Loose folder. Files already loaded change at the next start.
+fr=Utilise les fichiers du dossier scripts\Loose. Les fichiers déjà chargés changent au prochain lancement.
+it=Usa i file nella cartella scripts\Loose. I file già caricati cambiano al prossimo avvio.
+de=Die Dateien im Ordner scripts\Loose nutzen. Bereits geladene Dateien ändern sich beim nächsten Start.
+es=Usa los archivos de la carpeta scripts\Loose. Los ya cargados cambian en el siguiente inicio.
+nb=Bruk filene i mappen scripts\Loose. Filer som allerede er lastet, endres ved neste oppstart.
+nl=Gebruik de bestanden in de map scripts\Loose. Al geladen bestanden wijzigen bij de volgende start.
+sv=Använd filerna i mappen scripts\Loose. Filer som redan har laddats ändras vid nästa start.
+da=Brug filerne i mappen scripts\Loose. Allerede indlæste filer ændres ved næste start.
+ru=Использовать файлы из папки scripts\Loose. Уже загруженные файлы сменятся при следующем запуске.
+uk=Використовувати файли з теки scripts\Loose. Уже завантажені файли зміняться з наступним запуском.
+zh=使用 scripts\Loose 文件夹中的文件。已加载的文件在下次启动时生效。
+
+en=RE-READ FIX
+fr=CORRECTIF RELECTURE
+it=CORREZIONE RILETTURA
+de=NEULESE-FIX
+es=ARREGLO DE RELECTURA
+nb=OMLESINGSFIKS
+nl=FIX OPNIEUW LEZEN
+sv=OMLÄSNINGSFIX
+da=GENLÆSNINGSRETTELSE
+ru=ФИКС ПЕРЕЧИТЫВАНИЯ
+uk=ФІКС ПЕРЕЧИТУВАННЯ
+zh=重读修复
+
+en=Fixes a crash on files read out of order from a level archive.
+fr=Corrige un plantage sur les fichiers lus dans le désordre depuis une archive de niveau.
+it=Corregge un crash con i file letti fuori ordine da un archivio di livello.
+de=Behebt einen Absturz bei Dateien, die außer der Reihe aus einem Levelarchiv gelesen werden.
+es=Corrige un fallo con archivos leídos fuera de orden desde el archivo de un nivel.
+nb=Fikser et krasj når filer leses i feil rekkefølge fra et nivåarkiv.
+nl=Verhelpt een crash bij bestanden die in de verkeerde volgorde uit een levelarchief worden gelezen.
+sv=Åtgärdar en krasch när filer läses i fel ordning från ett banarkiv.
+da=Retter et nedbrud ved filer, der læses i forkert rækkefølge fra et banearkiv.
+ru=Исправляет сбой при чтении файлов из архива уровня не по порядку.
+uk=Виправляє збій, коли файли з архіву рівня читаються не за порядком.
+zh=修复从关卡包中乱序读取文件时的崩溃。
