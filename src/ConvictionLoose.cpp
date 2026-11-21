@@ -1,5 +1,7 @@
 // ConvictionLoose - loose files replace packed ones, and the linear-stream re-read fix
-// (Conviction_game.exe 1.04). Notes: notes\loose-files.md.
+// (Conviction_game.exe 1.04, retail or Ubisoft Connect 2015; addresses below are retail, the Ubisoft
+// Connect ones are in UseUbiAddresses and the sig tables; any other exe is left alone).
+// Notes: notes\loose-files.md.
 //
 // File managers: GFileManager = Arc (loc-*.umd) -> Arc (dynamicxbox.umd) -> Linear (UMDS\*.umd) -> Windows.
 //   Loose: vtable slots of FFileManagerArc 0xF4009C (CreateFileReader +0x10, FileSize +0x18, FileExists
@@ -29,15 +31,17 @@ namespace {
 // ---------------------------------------------------------------------------------------------
 // Game facts
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD kTimestamp = 0x4BF6EA5E, kImageSize = 0x1121000;
-constexpr DWORD VT_Arc = 0xF4009C, VT_Linear = 0xF4020C, VT_Windows = 0xF3D5AC, VT_LinReader = 0xF3D7AC;
-constexpr DWORD VA_GFMW = 0x1394F30;      // FFileManagerWindows*
-constexpr DWORD VA_GError = 0x1265EDC;    // FOutputDevice* passed to readers
-constexpr DWORD VA_LinLoad = 0x13A2348;   // linear tables are being read (play)
-constexpr DWORD VA_LinSave = 0x13A234C;   // linear tables are being recorded
-constexpr DWORD VA_LinDirect = 0x13A2354; // set around one engine call (0x8A23C3); other stream path
-constexpr DWORD VA_NetCheck = 0x7975B5, VA_Networked = 0x142DFC4;
-constexpr DWORD FN_CreatePackReader = 0x458A50;  // cdecl (reader, owns, 0, 0, 0): EPCK wrapper or reader
+// Retail values; UseUbiAddresses switches them for Ubisoft Connect 2015.
+DWORD kImageSize = 0x1121000;
+DWORD VT_Arc = 0xF4009C, VT_Linear = 0xF4020C, VT_Windows = 0xF3D5AC, VT_LinReader = 0xF3D7AC;
+DWORD VA_GFMW = 0x1394F30;      // FFileManagerWindows*
+DWORD VA_GError = 0x1265EDC;    // FOutputDevice* passed to readers
+DWORD VA_LinLoad = 0x13A2348;   // linear tables are being read (play)
+DWORD VA_LinSave = 0x13A234C;   // linear tables are being recorded
+DWORD VA_LinDirect = 0x13A2354; // set around one engine call (0x8A23C3); other stream path
+DWORD VA_NetCheck = 0x7975B5, VA_Networked = 0x142DFC4;
+const char* SIG_NetCheck = "83 3D C4 DF 42 01 00";
+DWORD FN_CreatePackReader = 0x458A50;  // cdecl (reader, owns, 0, 0, 0): EPCK wrapper or reader
 
 constexpr DWORD S_Create = 0x10, S_Size = 0x18, S_Alias = 0x4C, S_Exists = 0x5C, S_Avail = 0xA0;
 constexpr DWORD AR_Serialize = 0x08, AR_Tell = 0x34, AR_Seek = 0x48, AR_IsError = 0x30;
@@ -73,37 +77,63 @@ static_assert(sizeof(LinChunk) == 12 && sizeof(LinRec) == 20, "linear layout");
 static_assert(offsetof(LinTable, recs) == 0x18 && offsetof(LinTable, consumed) == 0x2C &&
               offsetof(LinTable, curChunk) == 0x40 && sizeof(LinTable) == 0x44, "linear table");
 
+// Retail address and bytes, then the Ubisoft Connect 2015 address and bytes (null = the same bytes).
 struct Sig {
     DWORD va;
     const char* hex;
+    DWORD ubiVa;
+    const char* ubiHex;
 };
-const Sig kLooseSigs[] = {
-    {0x43941E, "55 8B EC 56 57 FF 75 08 8B F9 E8 ? ? ? ? 8B F0 85 F6 74 24 6A 4C E8"},       // Arc CreateFileReader
-    {0x439462, "56 FF 74 24 08 8B F1 E8 ? ? ? ? 85 C0 74 07 8B 40 18 5E C2 08 00"},           // Arc FileSize
-    {0x44328B, "83 79 04 00 74 08 8B 49 04 8B 01 FF 60 5C"},                                  // FileExists (base)
-    {0x439482, "56 FF 74 24 08 8B F1 E8 ? ? ? ? 85 C0 74 07 33 C0 40 5E C2 04 00"},           // Arc IsAvailable
-    {0x43AAF4, "55 8B EC 83 EC 30 53 56 57 FF 75 08 8B F1 8D 4D E4 33 DB 33 FF E8"},          // Linear CreateFileReader
-    {0x43A57C, "55 8B EC 83 EC 18 83 3D 4C 23 3A 01 00 56 8B F1 75 5C 8B 86 8C 01 00 00"},    // Linear FileSize
-    {0x43A5FD, "55 8B EC 83 EC 18 83 3D 4C 23 3A 01 00 56 8B F1 75 66 8B 86 8C 01 00 00"},    // Linear FileExists
-    {0x43A715, "55 8B EC 83 EC 18 56 8B F1 8B 86 8C 01 00 00 8D 44 86 2C 83 38 00 57 74"},    // Linear ResolveAlias
-    {0x43125A, "55 8B EC 51 53 56 57 B8 00 01 00 00 33 FF 85 45 0C 8B F1 74 21"},             // Windows CreateFileReader
-    {0x416719, "55 8B EC 83 EC 0C 56 57 33 F6 56 68 80 00 00 00"},                            // Windows FileSize
-    {0x416921, "55 8B EC 81 EC 44 01 00 00"},                                                 // Windows FileExists
+Sig kLooseSigs[] = {
+    {0x43941E, "55 8B EC 56 57 FF 75 08 8B F9 E8 ? ? ? ? 8B F0 85 F6 74 24 6A 4C E8", 0x439CC1, nullptr},  // Arc CreateFileReader
+    {0x439462, "56 FF 74 24 08 8B F1 E8 ? ? ? ? 85 C0 74 07 8B 40 18 5E C2 08 00", 0x439D05, nullptr},      // Arc FileSize
+    {0x44328B, "83 79 04 00 74 08 8B 49 04 8B 01 FF 60 5C", 0x443B4E, nullptr},                             // FileExists (base)
+    {0x439482, "56 FF 74 24 08 8B F1 E8 ? ? ? ? 85 C0 74 07 33 C0 40 5E C2 04 00", 0x439D25, nullptr},      // Arc IsAvailable
+    {0x43AAF4, "55 8B EC 83 EC 30 53 56 57 FF 75 08 8B F1 8D 4D E4 33 DB 33 FF E8", 0x43B616, nullptr},     // Linear CreateFileReader
+    {0x43A57C, "55 8B EC 83 EC 18 83 3D 4C 23 3A 01 00 56 8B F1 75 5C 8B 86 8C 01 00 00", 0x43B09E,         // Linear FileSize
+     "55 8B EC 83 EC 18 83 3D 08 34 3A 01 00 56 8B F1 75 5C 8B 86 8C 01 00 00"},
+    {0x43A5FD, "55 8B EC 83 EC 18 83 3D 4C 23 3A 01 00 56 8B F1 75 66 8B 86 8C 01 00 00", 0x43B11F,         // Linear FileExists
+     "55 8B EC 83 EC 18 83 3D 08 34 3A 01 00 56 8B F1 75 66 8B 86 8C 01 00 00"},
+    {0x43A715, "55 8B EC 83 EC 18 56 8B F1 8B 86 8C 01 00 00 8D 44 86 2C 83 38 00 57 74", 0x43B237, nullptr},  // Linear ResolveAlias
+    {0x43125A, "55 8B EC 51 53 56 57 B8 00 01 00 00 33 FF 85 45 0C 8B F1 74 21", 0x431B1F, nullptr},        // Windows CreateFileReader
+    {0x416719, "55 8B EC 83 EC 0C 56 57 33 F6 56 68 80 00 00 00", 0x4172F4, nullptr},                       // Windows FileSize
+    {0x416921, "55 8B EC 81 EC 44 01 00 00", 0x4174FC, nullptr},                                            // Windows FileExists
 };
-const Sig kReopenSigs[] = {
+Sig kReopenSigs[] = {
     // Serialize: fm +0x3C, idx fm+0x18C, stream fm+0x14C, table fm+0x2C, pos +0x4C, hash +0x40, XOR 0xB7
     {0x43186C, "53 56 8B F1 8B 46 3C 8B 88 8C 01 00 00 57 FF 76 44 8B 7C 24 18 FF B4 88 4C 01 00 00 "
                "8B 4C 88 2C FF 76 4C 57 FF 76 40 E8 5C FC FF FF 8B 46 3C 8B 88 8C 01 00 00 8B 84 88 "
                "4C 01 00 00 8B 5C 24 10 8B 10 57 53 8B C8 FF 52 08 85 DB 74 0F 33 C0 85 FF 7E 09 80 "
+               "34 18 B7 40 3B C7 7C F7 01 7E 4C 5F 5E 5B C2 08 00",
+     0x432144, "53 56 8B F1 8B 46 3C 8B 88 8C 01 00 00 57 FF 76 44 8B 7C 24 18 FF B4 88 4C 01 00 00 "
+               "8B 4C 88 2C FF 76 4C 57 FF 76 40 E8 49 FC FF FF 8B 46 3C 8B 88 8C 01 00 00 8B 84 88 "
+               "4C 01 00 00 8B 5C 24 10 8B 10 57 53 8B C8 FF 52 08 85 DB 74 0F 33 C0 85 FF 7E 09 80 "
                "34 18 B7 40 3B C7 7C F7 01 7E 4C 5F 5E 5B C2 08 00"},
-    {0x4314F4, "55 8B EC 51 8B 45 0C 53 56 8B F1 FF 46 28 01 46 2C 33 DB 39 1D 4C 23 3A 01"},  // stream: +0x28, +0x2C
+    {0x4314F4, "55 8B EC 51 8B 45 0C 53 56 8B F1 FF 46 28 01 46 2C 33 DB 39 1D 4C 23 3A 01",  // stream: +0x28, +0x2C
+     0x431DB9, "55 8B EC 51 8B 45 0C 53 56 8B F1 FF 46 28 01 46 2C 33 DB 39 1D 08 34 3A 01"},
     // load path: flags 0x13A2348 / 0x13A2354, chunk +0x40, offset +0x38, record +0x3C
     {0x43158C, "39 1D 48 23 3A 01 0F 84 ? ? ? ? 39 1D 54 23 3A 01 0F 85 ? ? ? ? 8B 46 40 8B 7E 38 8B 08 "
+               "8B 56 3C 8B 5D 08 03 CF 3B 1A",
+     0x431E51, "39 1D 04 34 3A 01 0F 84 ? ? ? ? 39 1D 10 34 3A 01 0F 85 ? ? ? ? 8B 46 40 8B 7E 38 8B 08 "
                "8B 56 3C 8B 5D 08 03 CF 3B 1A"},
-    {0x43B243, "8B 86 8C 01 00 00 6B C0 18 8D 8C 30 8C 00 00 00 E8"},  // mount: path FString fm+0x8C+idx*0x18
-    {0x4171ED, "89 46 1C 89 46 10 C7 06 AC D7 F3 00"},                 // reader ctor sets vtable 0xF3D7AC
-    {0x458A50, "55 8B EC FF 75 08 E8 ? ? ? ? 85 C0 59 74 2B 68 88 00 00 00 E8"},
+    {0x43B243, "8B 86 8C 01 00 00 6B C0 18 8D 8C 30 8C 00 00 00 E8", 0x43BD65, nullptr},  // mount: path FString fm+0x8C+idx*0x18
+    {0x4171ED, "89 46 1C 89 46 10 C7 06 AC D7 F3 00",                                    // reader ctor sets vtable 0xF3D7AC
+     0x417DD8, "89 46 1C 89 46 10 C7 06 04 D8 F3 00"},
+    {0x458A50, "55 8B EC FF 75 08 E8 ? ? ? ? 85 C0 59 74 2B 68 88 00 00 00 E8", 0x459213, nullptr},
 };
+
+void UseUbiAddresses() {
+    kImageSize = 0x1122000;
+    VT_Arc = 0xF400DC, VT_Linear = 0xF4024C, VT_Windows = 0xF3D60C, VT_LinReader = 0xF3D804;
+    VA_GFMW = 0x1395FF0;
+    VA_GError = 0x1266F7C;
+    VA_LinLoad = 0x13A3404, VA_LinSave = 0x13A3408, VA_LinDirect = 0x13A3410;
+    VA_NetCheck = 0x79783B, VA_Networked = 0x142F084;
+    SIG_NetCheck = "83 3D 84 F0 42 01 00";
+    FN_CreatePackReader = 0x459213;
+    for (Sig& s : kLooseSigs) s.va = s.ubiVa, s.hex = s.ubiHex ? s.ubiHex : s.hex;
+    for (Sig& s : kReopenSigs) s.va = s.ubiVa, s.hex = s.ubiHex ? s.ubiHex : s.hex;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Config / state
@@ -837,12 +867,14 @@ bool Hook(DWORD vt, DWORD slot, F& orig, F repl) {
     return scc::PatchSlot(vt, slot, reinterpret_cast<void*>(repl));
 }
 
+// The expected functions are the kLooseSigs addresses (same order).
 bool LooseSlotsOk() {
-    return SlotOk(VT_Arc, S_Create, 0x43941E) && SlotOk(VT_Arc, S_Size, 0x439462) && SlotOk(VT_Arc, S_Exists, 0x44328B) &&
-           SlotOk(VT_Arc, S_Avail, 0x439482) && SlotOk(VT_Linear, S_Create, 0x43AAF4) &&
-           SlotOk(VT_Linear, S_Size, 0x43A57C) && SlotOk(VT_Linear, S_Exists, 0x43A5FD) &&
-           SlotOk(VT_Linear, S_Alias, 0x43A715) && SlotOk(VT_Windows, S_Create, 0x43125A) &&
-           SlotOk(VT_Windows, S_Size, 0x416719) && SlotOk(VT_Windows, S_Exists, 0x416921);
+    const Sig* f = kLooseSigs;
+    return SlotOk(VT_Arc, S_Create, f[0].va) && SlotOk(VT_Arc, S_Size, f[1].va) && SlotOk(VT_Arc, S_Exists, f[2].va) &&
+           SlotOk(VT_Arc, S_Avail, f[3].va) && SlotOk(VT_Linear, S_Create, f[4].va) &&
+           SlotOk(VT_Linear, S_Size, f[5].va) && SlotOk(VT_Linear, S_Exists, f[6].va) &&
+           SlotOk(VT_Linear, S_Alias, f[7].va) && SlotOk(VT_Windows, S_Create, f[8].va) &&
+           SlotOk(VT_Windows, S_Size, f[9].va) && SlotOk(VT_Windows, S_Exists, f[10].va);
 }
 
 void InstallLoose() {
@@ -864,7 +896,7 @@ void InstallReopen() {
 }
 
 bool Networked() {
-    return CheckBytes(VA_NetCheck, "83 3D C4 DF 42 01 00") && *reinterpret_cast<int*>(VA_Networked) != 0;
+    return CheckBytes(VA_NetCheck, SIG_NetCheck) && *reinterpret_cast<int*>(VA_Networked) != 0;
 }
 
 SRWLOCK g_rescanLock = SRWLOCK_INIT;  // one Rescan at a time (game thread, RescanLater)
@@ -949,12 +981,14 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
 
     auto base = reinterpret_cast<BYTE*>(GetModuleHandleA(nullptr));
     auto nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    if (base != reinterpret_cast<BYTE*>(0x400000) || nt->FileHeader.TimeDateStamp != kTimestamp ||
-        nt->OptionalHeader.SizeOfImage != kImageSize) {
-        Log("not the retail 1.04 exe (timestamp %08lX, size %lX); nothing patched", nt->FileHeader.TimeDateStamp,
+    const int build = base == reinterpret_cast<BYTE*>(0x400000) ? scc::GameBuild() : scc::BUILD_UNKNOWN;
+    if (build == scc::BUILD_UNKNOWN) {
+        Log("unknown game build (timestamp %08lX, size %lX); nothing patched", nt->FileHeader.TimeDateStamp,
             nt->OptionalHeader.SizeOfImage);
         return TRUE;
     }
+    Log("game build: %s", scc::BuildName(build));
+    if (build == scc::BUILD_UBI2015) UseUbiAddresses();
     const char* looseBy = scc::DoneByOther(scc::Job::LooseFiles);
     const char* rereadBy = scc::DoneByOther(scc::Job::LinearReread);
     if (looseBy && rereadBy) {
@@ -971,7 +1005,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         g_looseOk = CheckSigs(kLooseSigs, "loose files") && LooseSlotsOk();
         if (!g_looseOk) Log("unexpected file manager code: loose files off");
     }
-    g_reopenOk = !rereadBy && CheckSigs(kReopenSigs, "re-read fix") && SlotOk(VT_LinReader, AR_Serialize, 0x43186C);
+    g_reopenOk = !rereadBy && CheckSigs(kReopenSigs, "re-read fix") && SlotOk(VT_LinReader, AR_Serialize, kReopenSigs[0].va);
     if (!g_reopenOk) Log("unexpected linear reader code: re-read fix off");
     if (g_looseOk) Rescan();
     g_reopenOn = g_cfg.reopen && g_reopenOk;
