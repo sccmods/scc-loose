@@ -11,8 +11,7 @@
 //   Re-read fix: FArchiveFileReaderLoadLinear 0xF3D7AC slot +8 (Serialize 0x43186C). The shared linear
 //   stream (0x4314F4) only skips forward; a read whose data is already behind it drains the stream and
 //   then dereferences a null chunk. Such reads are served from a private reader on the same archive.
-// Each part steps aside when another installed mod does it (scc::DoneByOther). While the re-read fix is
-// on, scc::LinearRereadOn() is true.
+// While the re-read fix is on, scc::LinearRereadOn() is true.
 
 #define WIN32_LEAN_AND_MEAN
 #define SCC_LOG_LOCK
@@ -989,23 +988,14 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     }
     Log("game build: %s", scc::BuildName(build));
     if (build == scc::BUILD_UBI2015) UseUbiAddresses();
-    const char* looseBy = scc::DoneByOther(scc::Job::LooseFiles);
-    const char* rereadBy = scc::DoneByOther(scc::Job::LinearReread);
-    if (looseBy && rereadBy) {
-        Log("%s loads loose files and fixes linear re-reads itself; ConvictionLoose stays off", looseBy);
-        return TRUE;
-    }
-    if (looseBy) Log("%s loads loose files itself: loose files off, re-read fix only", looseBy);
     HMODULE pin;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
     g_inGame = true;
-    if (!looseBy) {
-        CreateDirectoryA(g_looseDir, nullptr);
-        g_looseOk = CheckSigs(kLooseSigs, "loose files") && LooseSlotsOk();
-        if (!g_looseOk) Log("unexpected file manager code: loose files off");
-    }
-    g_reopenOk = !rereadBy && CheckSigs(kReopenSigs, "re-read fix") && SlotOk(VT_LinReader, AR_Serialize, kReopenSigs[0].va);
+    CreateDirectoryA(g_looseDir, nullptr);
+    g_looseOk = CheckSigs(kLooseSigs, "loose files") && LooseSlotsOk();
+    if (!g_looseOk) Log("unexpected file manager code: loose files off");
+    g_reopenOk = CheckSigs(kReopenSigs, "re-read fix") && SlotOk(VT_LinReader, AR_Serialize, kReopenSigs[0].va);
     if (!g_reopenOk) Log("unexpected linear reader code: re-read fix off");
     if (g_looseOk) Rescan();
     g_reopenOn = g_cfg.reopen && g_reopenOk;
