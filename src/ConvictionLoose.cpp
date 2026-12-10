@@ -122,16 +122,16 @@ Sig kReopenSigs[] = {
 };
 
 void UseUbiAddresses() {
-    kImageSize = 0x1122000;
-    VT_Arc = 0xF400DC, VT_Linear = 0xF4024C, VT_Windows = 0xF3D60C, VT_LinReader = 0xF3D804;
-    VA_GFMW = 0x1395FF0;
-    VA_GError = 0x1266F7C;
-    VA_LinLoad = 0x13A3404, VA_LinSave = 0x13A3408, VA_LinDirect = 0x13A3410;
-    VA_NetCheck = 0x79783B, VA_Networked = 0x142F084;
+    kImageSize = scc::GameImageSize();
+    VT_Arc = scc::VA(0, 0xF400DC), VT_Linear = scc::VA(0, 0xF4024C), VT_Windows = scc::VA(0, 0xF3D60C), VT_LinReader = scc::VA(0, 0xF3D804);
+    VA_GFMW = scc::VA(0, 0x1395FF0);
+    VA_GError = scc::VA(0, 0x1266F7C);
+    VA_LinLoad = scc::VA(0, 0x13A3404), VA_LinSave = scc::VA(0, 0x13A3408), VA_LinDirect = scc::VA(0, 0x13A3410);
+    VA_NetCheck = scc::VA(0, 0x79783B), VA_Networked = scc::VA(0, 0x142F084);
     SIG_NetCheck = "83 3D 84 F0 42 01 00";
-    FN_CreatePackReader = 0x459213;
-    for (Sig& s : kLooseSigs) s.va = s.ubiVa, s.hex = s.ubiHex ? s.ubiHex : s.hex;
-    for (Sig& s : kReopenSigs) s.va = s.ubiVa, s.hex = s.ubiHex ? s.ubiHex : s.hex;
+    FN_CreatePackReader = scc::VA(0, 0x459213);
+    for (Sig& s : kLooseSigs) s.va = scc::VA(0, s.ubiVa), s.hex = s.ubiHex ? s.ubiHex : s.hex;
+    for (Sig& s : kReopenSigs) s.va = scc::VA(0, s.ubiVa), s.hex = s.ubiHex ? s.ubiHex : s.hex;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -987,7 +987,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         return TRUE;
     }
     Log("game build: %s", scc::BuildName(build));
-    if (build == scc::BUILD_UBI2015) UseUbiAddresses();
+    if (scc::UbiLayout(build)) UseUbiAddresses();
     HMODULE pin;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
                        reinterpret_cast<LPCSTR>(&ConvictionReload), &pin);
